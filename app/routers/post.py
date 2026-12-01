@@ -16,7 +16,7 @@ def get_posts(db: Session = Depends(get_db), current_user: int = Depends(oauth2.
     # curser.execute("""SELECT * FROM posts """)
     # posts = curser.fetchall()
 
-    posts = db.query(models.Post).filter(models.Post.owner_id == current_user.id).all()
+    posts = db.query(models.Post).all()
     return posts
 
 @router.post("/",status_code=status.HTTP_201_CREATED, response_model= schemas.Post)
@@ -45,11 +45,6 @@ def get_post(id:int, db: Session = Depends(get_db), current_user: int = Depends(
     if not  post:
         raise HTTPException(status_code = status.HTTP_404_NOT_FOUND, 
                             detail = f"post with id : {id} not found")
-                
-    if post.owner_id != current_user.id:
-        raise HTTPException(status_code = status.HTTP_403_FORBIDDEN, 
-                            detail = "Not authorized to perform requested action")
-
 
     return post
 
